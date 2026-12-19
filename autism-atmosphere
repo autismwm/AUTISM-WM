@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+import os,sys, pathlib, colorsys, subprocess
+from PIL import Image
+p=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '/usr/share/autism-wm/wallpapers/serenity.png').expanduser().resolve()
+im=Image.open(p).convert('RGB'); im.thumbnail((128,128)); pal=im.quantize(colors=8); colors=pal.getpalette(); ranked=sorted(pal.getcolors(),reverse=True)
+def tone(rgb,s,v):
+ h,_,_=colorsys.rgb_to_hsv(*(x/255 for x in rgb)); return ''.join(f'{round(x*255):02x}' for x in colorsys.hsv_to_rgb(h,s,v))
+base=colors[ranked[0][1]*3:ranked[0][1]*3+3]; accent=colors[ranked[min(2,len(ranked)-1)][1]*3:ranked[min(2,len(ranked)-1)][1]*3+3]
+cfg=pathlib.Path(os.environ.get('XDG_CONFIG_HOME',str(pathlib.Path.home()/'.config')))/'autism-wm';cfg.mkdir(parents=True,exist_ok=True)
+f=cfg/'autism.conf'; text=f.read_text() if f.exists() else pathlib.Path('/usr/share/autism-wm/autism.conf').read_text()
+values={'bg_color':tone(base,.24,.15),'bar_bg_color':tone(base,.24,.22),'inactive_color':tone(base,.20,.32),'active_color':tone(accent,.28,.82),'bar_fg_color':'eeeaf0'}
+import re
+for k,v in values.items():
+ text=re.sub(r'(?m)^\s*'+k+r'\s*=.*\n?','',text);text+=f'\n{k} = 0x{v}\n'
+if f.exists(): (cfg/'autism.conf.atmosphere-backup').write_text(f.read_text())
+tmp=f.with_suffix('.tmp');tmp.write_text(text);tmp.replace(f)
+(cfg/'wallpaper').write_text(str(p)+'\n')
+if '--prepare' not in sys.argv: subprocess.run(['feh','--no-fehbg','--bg-fill',str(p)],check=True);print('Press Super+R to reload theme, then reapply wallpaper if needed.')

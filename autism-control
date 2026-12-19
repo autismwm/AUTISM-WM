@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+case ${1:-} in
+ calendar) kitty -e bash -c 'date; cal; read -r -p "Press Enter to close"' ;;
+ brightness) kitty -e bash -c 'brightnessctl; read -r -p "Brightness (1-100): " n; [[ $n =~ ^[0-9]+$ ]] && ((n>=1 && n<=100)) && brightnessctl set "$n%"' ;;
+ files) xdg-open "$HOME" ;;
+ power) kitty -e bash -c 'select a in Lock Suspend Restart Shutdown Cancel; do case $a in Lock) loginctl lock-session;; Suspend) systemctl suspend;; Restart|Shutdown) read -r -p "Confirm $a (yes): " c; [[ $c == yes ]] && { if [[ $a == Restart ]]; then systemctl reboot; else systemctl poweroff; fi; };; esac; break; done' ;;
+ monitor) kitty -e htop ;;
+esac

@@ -1,0 +1,16 @@
+
+.zig-cache/
+zig-cache/
+zig-out/
+.build-*/
+*.bak
+*.backup
+*.opacity-backup
+__pycache__/
+result
+result-*
+.env
+backup-*/
+*.backup-*
+*.compat-backup
+*.pre-fmt-fix
